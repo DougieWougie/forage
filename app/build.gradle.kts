@@ -37,7 +37,9 @@ fun git(vararg args: String): String? = runCatching {
 
 android {
     namespace = "me.dougals.forage"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     androidResources {
         generateLocaleConfig = true
