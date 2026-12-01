@@ -11,6 +11,7 @@
  */
 package me.dougals.forage.data.repository
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import me.dougals.forage.domain.model.Headline
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -30,6 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class LocalFeedRepositoryTest : DbTestBase() {
     private val source = FakeFeedSource()
     private val schedulers = RecordingSchedulers()

@@ -72,7 +72,7 @@ class AndroidDigestNotifier(
     private fun feedsOf(line: DigestLine): String {
         val shown = line.feeds.take(MAX_FEEDS).joinToString(", ")
         val hidden = line.feeds.size - MAX_FEEDS
-        return if (hidden > 0) context.getString(R.string.digest_more_feeds, shown, hidden) else shown
+        return if (hidden > 0) context.resources.getQuantityString(R.plurals.digest_more_feeds, hidden, shown, hidden) else shown
     }
 
     override fun clear() = manager.cancel(DIGEST_ID)

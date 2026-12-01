@@ -11,6 +11,7 @@
  */
 package me.dougals.forage.presentation.articles
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import me.dougals.forage.presentation.toUiText
 import me.dougals.forage.domain.model.SyncReport
 import me.dougals.forage.presentation.UiText
@@ -46,6 +47,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.io.IOException
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ArticleListViewModelTest {
     @JvmField @RegisterExtension val main = MainDispatcherExtension()
 

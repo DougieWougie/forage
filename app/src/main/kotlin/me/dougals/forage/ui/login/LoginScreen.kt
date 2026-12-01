@@ -11,10 +11,10 @@
  */
 package me.dougals.forage.ui.login
 
+import androidx.core.net.toUri
 import me.dougals.forage.R
 import androidx.compose.ui.res.stringResource
 import android.annotation.SuppressLint
-import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebStorage
@@ -43,7 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -135,6 +135,6 @@ fun LoginScreen(startUrl: String, onDone: () -> Unit, vm: LoginViewModel = hiltV
 }
 
 /** The host of [url] for display, or null when there is no page (or no host) yet. */
-internal fun loginHost(url: String?): String? = url?.let { Uri.parse(it).host }?.takeIf { it.isNotEmpty() }
+internal fun loginHost(url: String?): String? = url?.let { it.toUri().host }?.takeIf { it.isNotEmpty() }
 
-internal fun isHttpsUrl(url: String): Boolean = Uri.parse(url).scheme.equals("https", ignoreCase = true)
+internal fun isHttpsUrl(url: String): Boolean = url.toUri().scheme.equals("https", ignoreCase = true)

@@ -37,7 +37,9 @@ fun git(vararg args: String): String? = runCatching {
 
 android {
     namespace = "me.dougals.forage"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     androidResources {
         generateLocaleConfig = true
@@ -123,7 +125,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 

@@ -179,7 +179,10 @@
     <string name="channel_unread_body">Zeigt die Zahl ungelesener Artikel am App-Symbol.</string>
     <string name="unread_badge">Ungelesen-Zähler am App-Symbol</string>
     <string name="unread_badge_body">Zeigt die Zahl ungelesener Artikel als Badge am App-Symbol, über eine stille Benachrichtigung.</string>
-    <string name="digest_more_feeds">%1$s und %2$d weitere</string>
+    <plurals name="digest_more_feeds">
+        <item quantity="one">%1$s und %2$d weiterer</item>
+        <item quantity="other">%1$s und %2$d weitere</item>
+    </plurals>
     <string name="refresh_wifi_only">Nur WLAN</string>
     <string name="refresh_wifi_only_body">Hintergrundaktualisierungen bei mobilen Daten und anderen getakteten Verbindungen überspringen.</string>
     <string name="mark_read_on_open">Beim Öffnen als gelesen markieren</string>

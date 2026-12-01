@@ -76,7 +76,8 @@ class WorkTest {
     ): W = TestListenableWorkerBuilder<W>(context, input)
         .setRunAttemptCount(attempt)
         .setWorkerFactory(object : WorkerFactory() {
-            override fun createWorker(c: Context, name: String, p: WorkerParameters) = create(c, p)
+            override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
+                create(appContext, workerParameters)
         }).build()
 
     private fun flusher(result: Result<Unit>) = mockk<PendingChangeFlusher> { coEvery { flush() } returns result }
