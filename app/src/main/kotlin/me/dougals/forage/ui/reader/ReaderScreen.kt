@@ -11,6 +11,7 @@
  */
 package me.dougals.forage.ui.reader
 
+import androidx.compose.material3.SliderState
 import me.dougals.forage.R
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
@@ -57,7 +58,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,7 +73,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.dougals.forage.domain.model.AppSettings
 import me.dougals.forage.domain.model.Article
@@ -240,7 +240,7 @@ private fun TypographySheet(
     onScale: (Float) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var scale by remember { mutableFloatStateOf(settings.fontScale) }
+    val scale = remember { SliderState(settings.fontScale, trackRange = AppSettings.MIN_SCALE..AppSettings.MAX_SCALE) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.typeface), style = MaterialTheme.typography.labelMedium)
@@ -249,12 +249,11 @@ private fun TypographySheet(
                 FilterChip(settings.readerFont == ReaderFont.SANS, { onFont(ReaderFont.SANS) }, label = { Text(stringResource(R.string.font_sans)) })
                 FilterChip(settings.readerFont == ReaderFont.DYSLEXIC, { onFont(ReaderFont.DYSLEXIC) }, label = { Text(stringResource(R.string.font_dyslexic)) })
             }
-            Text(stringResource(R.string.text_size, (scale * 100).toInt()), style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.text_size, (scale.value * 100).toInt()), style = MaterialTheme.typography.labelMedium)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("A", style = MaterialTheme.typography.bodySmall)
                 Slider(
-                    value = scale, onValueChange = { scale = it }, onValueChangeFinished = { onScale(scale) },
-                    valueRange = AppSettings.MIN_SCALE..AppSettings.MAX_SCALE, modifier = Modifier.weight(1f),
+                    scale, { scale.value = it }, Modifier.weight(1f), onValueChangeFinished = { onScale(scale.value) },
                 )
                 Text("A", style = MaterialTheme.typography.headlineSmall)
             }

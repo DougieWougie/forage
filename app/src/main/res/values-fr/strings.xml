@@ -180,7 +180,11 @@
     <string name="channel_unread_body">Affiche le nombre d\'articles non lus sur l\'icône de l\'appli.</string>
     <string name="unread_badge">Compteur de non lus sur l\'icône</string>
     <string name="unread_badge_body">Affiche le nombre d\'articles non lus en badge sur l\'icône de l\'appli, via une notification silencieuse.</string>
-    <string name="digest_more_feeds">%1$s et %2$d autres</string>
+    <plurals name="digest_more_feeds">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="many">%1$s et %2$d autres</item>
+        <item quantity="other">%1$s et %2$d autres</item>
+    </plurals>
     <string name="refresh_wifi_only">Wi-Fi uniquement</string>
     <string name="refresh_wifi_only_body">Ignorer les actualisations en arrière-plan sur données mobiles et autres connexions limitées.</string>
     <string name="mark_read_on_open">Marquer comme lu à l’ouverture</string>

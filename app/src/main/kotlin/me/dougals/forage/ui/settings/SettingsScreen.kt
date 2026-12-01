@@ -16,9 +16,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.SliderState
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.rememberCoroutineScope
 import android.text.format.Formatter
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 import me.dougals.forage.R
 import androidx.compose.ui.res.stringResource
@@ -76,7 +81,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -84,11 +88,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -134,7 +136,7 @@ fun SettingsScreen(onLogin: (String) -> Unit, vm: SettingsViewModel = hiltViewMo
             apply()
         }
     }
-    var scale by remember(state.settings.fontScale) { mutableFloatStateOf(state.settings.fontScale) }
+    val scale = remember(state.settings.fontScale) { SliderState(state.settings.fontScale, trackRange = AppSettings.MIN_SCALE..AppSettings.MAX_SCALE) }
 
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it.resolve(context)); vm.dismissMessage() } }
 
@@ -173,8 +175,8 @@ fun SettingsScreen(onLogin: (String) -> Unit, vm: SettingsViewModel = hiltViewMo
                     FilterChip(state.settings.readerFont == ReaderFont.SANS, { vm.setFont(ReaderFont.SANS) }, label = { Text(stringResource(R.string.font_sans)) })
                     FilterChip(state.settings.readerFont == ReaderFont.DYSLEXIC, { vm.setFont(ReaderFont.DYSLEXIC) }, label = { Text(stringResource(R.string.font_dyslexic)) })
                 }
-                Text(stringResource(R.string.text_size, (scale * 100).toInt()), style = MaterialTheme.typography.labelMedium)
-                Slider(scale, { scale = it }, Modifier.padding(vertical = 8.dp), onValueChangeFinished = { vm.setFontScale(scale) }, valueRange = AppSettings.MIN_SCALE..AppSettings.MAX_SCALE)
+                Text(stringResource(R.string.text_size, (scale.value * 100).toInt()), style = MaterialTheme.typography.labelMedium)
+                Slider(scale, { scale.value = it }, Modifier.padding(vertical = 8.dp), onValueChangeFinished = { vm.setFontScale(scale.value) })
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -446,7 +448,7 @@ private fun ConnectDialog(onDismiss: () -> Unit, onLogIn: (String) -> Unit, onCo
     var server by rememberSaveable { mutableStateOf("https://") }
     var useAppPassword by rememberSaveable { mutableStateOf(false) }
     var user by rememberSaveable { mutableStateOf("") }
-    var password by remember { mutableStateOf("") } // deliberately not saved across process death
+    val password = remember { TextFieldState() } // deliberately not saved across process death
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.connect_nextcloud_title)) },
@@ -455,9 +457,9 @@ private fun ConnectDialog(onDismiss: () -> Unit, onLogIn: (String) -> Unit, onCo
                 OutlinedTextField(server, { server = it }, singleLine = true, label = { Text(stringResource(R.string.field_server)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
                 if (useAppPassword) {
                     OutlinedTextField(user, { user = it }, singleLine = true, label = { Text(stringResource(R.string.field_username)) })
-                    OutlinedTextField(
-                        password, { password = it }, singleLine = true, label = { Text(stringResource(R.string.field_app_password)) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    OutlinedSecureTextField(
+                        password, label = { Text(stringResource(R.string.field_app_password)) },
+                        textObfuscationMode = TextObfuscationMode.Hidden,
                     )
                     Text(stringResource(R.string.app_password_hint), style = MaterialTheme.typography.bodySmall)
                 } else {
@@ -469,7 +471,7 @@ private fun ConnectDialog(onDismiss: () -> Unit, onLogIn: (String) -> Unit, onCo
             }
         },
         confirmButton = {
-            if (useAppPassword) TextButton({ onConnect(server, user, password) }) { Text(stringResource(R.string.action_connect)) }
+            if (useAppPassword) TextButton({ onConnect(server, user, password.text.toString()) }) { Text(stringResource(R.string.action_connect)) }
             else TextButton({ onLogIn(server) }) { Text(stringResource(R.string.action_log_in)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.action_cancel)) } },

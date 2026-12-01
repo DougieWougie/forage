@@ -11,6 +11,7 @@
  */
 package me.dougals.forage.presentation.reader
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import me.dougals.forage.data.content.ImageResourceFetcher
 import okhttp3.OkHttpClient
 import androidx.lifecycle.SavedStateHandle
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReaderViewModelTest {
     @JvmField @RegisterExtension val main = MainDispatcherExtension()
 
@@ -133,8 +135,8 @@ class ReaderViewModelTest {
         vm(a).state.test {
             val s = awaitUntil { it.body != null }
             assertEquals(5L, s.body!!.articleId)
-            assertTrue(s.body!!.html.html.contains("<p>safe</p>"))
-            assertFalse(s.body!!.html.html.contains("script"))
+            assertTrue(s.body.html.html.contains("<p>safe</p>"))
+            assertFalse(s.body.html.html.contains("script"))
         }
     }
 

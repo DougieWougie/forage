@@ -49,7 +49,7 @@ class OpmlTransfer(private val repo: FeedRepository) : OpmlExchange {
             val key = f.folder?.lowercase()
             val folderId = when {
                 key == null || key in unusableFolders -> null
-                else -> folderIds[key] ?: repo.createFolder(f.folder!!).getOrNull()?.id?.also { folderIds[key] = it }
+                else -> folderIds[key] ?: repo.createFolder(f.folder).getOrNull()?.id?.also { folderIds[key] = it }
                     ?: run { unusableFolders += key; null }
             }
             if (repo.addFeed(f.xmlUrl, folderId).isSuccess) added++ else failed++

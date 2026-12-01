@@ -183,7 +183,10 @@
     <string name="channel_unread_body">Keeps the number of unread articles on the app icon.</string>
     <string name="unread_badge">Unread count on app icon</string>
     <string name="unread_badge_body">Shows how many articles are unread as a badge on the app icon, using a silent notification.</string>
-    <string name="digest_more_feeds">%1$s and %2$d more</string>
+    <plurals name="digest_more_feeds">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
     <string name="refresh_wifi_only">Wi-Fi only</string>
     <string name="refresh_wifi_only_body">Skip background refreshes on mobile data and other metered connections.</string>
     <string name="mark_read_on_open">Mark as read when opened</string>

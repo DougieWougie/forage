@@ -68,6 +68,7 @@ internal fun migrateLegacyPrefs(target: SharedPreferences, legacy: () -> SharedP
 }
 
 /** The only remaining use of security-crypto. Needs a real device, so it is not unit-tested. */
+@Suppress("DEPRECATION") // reading what older versions wrote is the point
 private object LegacyPrefs {
     fun open(context: Context, name: String): SharedPreferences {
         val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()

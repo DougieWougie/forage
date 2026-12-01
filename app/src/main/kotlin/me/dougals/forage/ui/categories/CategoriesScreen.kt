@@ -11,6 +11,7 @@
  */
 package me.dougals.forage.ui.categories
 
+import android.annotation.SuppressLint
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.selection.selectable
@@ -81,7 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -112,6 +113,7 @@ fun CategoriesScreen(onOpenFeed: (Long) -> Unit, onOpenFolder: (Long) -> Unit = 
 
     MarkedReadSnackbar(state.markedRead, snackbar, onUndo = vm::undoMarkedRead, onDismiss = vm::dismissMarkedRead)
 
+    @SuppressLint("Recycle") // OpmlTransfer closes the stream
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         // Opened off the main thread; OpmlTransfer closes the stream when it has read it.
         if (uri != null) scope.launch {
