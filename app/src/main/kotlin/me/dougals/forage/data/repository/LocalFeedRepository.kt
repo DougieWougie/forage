@@ -36,6 +36,7 @@ import me.dougals.forage.domain.model.PartialRefreshException
 import me.dougals.forage.domain.model.RefreshProgress
 import me.dougals.forage.domain.model.Headline
 import me.dougals.forage.domain.model.SyncReport
+import me.dougals.forage.domain.model.mutes
 import me.dougals.forage.domain.model.newestHeadlines
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -111,7 +112,8 @@ class LocalFeedRepository(
         when (val response = source.fetchConditional(feed.url, CacheValidators(feed.etag, feed.lastModified))) {
             FeedResponse.NotModified -> FeedOutcome.Unchanged
             is FeedResponse.Fresh -> {
-                val added = store(feed.id, response.feed.items)
+                // Filtered articles arrive read, so they are not news: leave them out of the report and the digest.
+                val added = store(feed.id, response.feed.items).filterNot { it.isRead }
                 // Remembered only once the body is safely stored, so a failure here means the full feed is asked for again.
                 db.feedDao().setValidators(feed.id, response.validators.etag, response.validators.lastModified)
                 if (added.isEmpty()) FeedOutcome.Unchanged else FeedOutcome.Added(added)
@@ -142,14 +144,16 @@ class LocalFeedRepository(
         return Result.success(Unit)
     }
 
-    /** @return the items that were new */
+    /** Stores the items, those matching a filter already read. @return the items that were new */
     private suspend fun store(feedId: Long, items: List<ParsedItem>): List<ArticleEntity> {
+        val filters = db.articleFilters()
         val articles = withContext(Dispatchers.Default) { items.map {
             ArticleEntity(
                 feedId = feedId, guid = it.guid, title = it.title, url = it.url, author = it.author,
                 summary = it.summary, contentHtml = it.contentHtml, imageUrl = it.imageUrl,
                 snippet = ArticleSnippets.of(it.summary, it.contentHtml),
                 publishedAt = if (it.publishedAt == 0L) clock() else it.publishedAt,
+                isRead = filters.mutes(feedId, it.title),
             )
         } }
         val inserted = db.withTransaction {

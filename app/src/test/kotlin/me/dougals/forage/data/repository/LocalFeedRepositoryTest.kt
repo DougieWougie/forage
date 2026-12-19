@@ -347,4 +347,41 @@ class LocalFeedRepositoryTest : DbTestBase() {
         repo.refresh()
         assertEquals("\"v1\"", db.feedDao().getByUrl(url)!!.etag)
     }
+
+    @Test fun refreshStoresArticlesMatchingAFilterAsReadAndLeavesThemOutOfTheReport() = runTest {
+        source.feeds["https://a/feed"] = parsed("A", "1")
+        val feed = repo.addFeed("https://a/feed").getOrThrow()
+        RoomArticleFilterRepository(db).addFilter("how to watch", me.dougals.forage.domain.model.FilterMatch.STARTS_WITH, null)
+        source.feeds["https://a/feed"] = ParsedFeed(
+            "A", "https://site/",
+            listOf(
+                ParsedItem("1", "T-1", "https://site/1", null, "sum", null, publishedAt = 1000L),
+                ParsedItem("2", "How to watch the final", "https://site/2", null, "sum", null, publishedAt = 2000L),
+                ParsedItem("3", "Kernel news", "https://site/3", null, "sum", null, publishedAt = 3000L),
+            ),
+        )
+
+        val report = repo.refresh().getOrThrow()
+
+        assertEquals(true, db.articleDao().getByFeedAndGuid(feed.id, "2")!!.isRead)
+        assertEquals(false, db.articleDao().getByFeedAndGuid(feed.id, "3")!!.isRead)
+        assertEquals(1, report.newArticles)
+        assertEquals(mapOf(feed.id to 1), report.newByFeed)
+        assertEquals(listOf("Kernel news"), report.newHeadlines[feed.id]!!.map { it.title })
+    }
+
+    @Test fun aFeedWhoseOnlyNewArticlesAreFilteredGainsNothing() = runTest {
+        source.feeds["https://a/feed"] = parsed("A", "1")
+        val feed = repo.addFeed("https://a/feed").getOrThrow()
+        RoomArticleFilterRepository(db).addFilter("watch", me.dougals.forage.domain.model.FilterMatch.CONTAINS, feed.id)
+        source.feeds["https://a/feed"] = ParsedFeed(
+            "A", "https://site/", listOf(ParsedItem("2", "Where to watch", "https://site/2", null, "sum", null, publishedAt = 2000L)),
+        )
+
+        val report = repo.refresh().getOrThrow()
+
+        assertEquals(0, report.newArticles)
+        assertTrue(report.newByFeed.isEmpty())
+        assertEquals(1, repo.observeUnread().first().size)
+    }
 }

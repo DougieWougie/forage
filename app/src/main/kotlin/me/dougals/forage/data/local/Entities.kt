@@ -15,6 +15,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import me.dougals.forage.domain.model.FilterMatch
 
 enum class SyncField { READ, STARRED }
 
@@ -68,6 +69,19 @@ data class ArticleEntity(
     val imageUrl: String? = null,
     /** Plain-text preview for list cards; null until computed, "" when the article has no text. */
     val snippet: String? = null,
+)
+
+/** An article filter; see [me.dougals.forage.domain.model.ArticleFilter]. [feedId] null means every feed. */
+@Entity(
+    tableName = "article_filters",
+    foreignKeys = [ForeignKey(FeedEntity::class, ["id"], ["feedId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("feedId")],
+)
+data class ArticleFilterEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val matchType: FilterMatch,
+    val feedId: Long? = null,
 )
 
 @Entity(

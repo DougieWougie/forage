@@ -271,4 +271,15 @@
         <item quantity="one">%1$d change sent</item>
         <item quantity="other">%1$d changes sent</item>
     </plurals>
+    <string name="section_filters">Filters</string>
+    <string name="filters_body">New articles whose title matches a filter arrive already read, so they stay out of Unread, the unread count and notifications. You can still find them in their feed and in search.</string>
+    <string name="filters_empty">No filters yet.</string>
+    <string name="filter_add">Add filter</string>
+    <string name="filter_field_text">Title text</string>
+    <string name="filter_starts_with">Starts with</string>
+    <string name="filter_contains">Contains</string>
+    <string name="filter_summary_starts">Starts with “%1$s”</string>
+    <string name="filter_summary_contains">Contains “%1$s”</string>
+    <string name="filter_all_feeds">All feeds</string>
+    <string name="cd_remove_filter">Remove filter: %1$s</string>
 </resources>

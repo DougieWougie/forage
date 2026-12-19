@@ -57,6 +57,8 @@ import me.dougals.forage.data.remote.FeedFetcher
 import me.dougals.forage.data.remote.FeedParser
 import me.dougals.forage.data.remote.FeedSource
 import me.dougals.forage.data.repository.LocalFeedRepository
+import me.dougals.forage.data.repository.RoomArticleFilterRepository
+import me.dougals.forage.domain.repository.ArticleFilterRepository
 import me.dougals.forage.data.repository.ModeAwareFeedRepository
 import me.dougals.forage.data.repository.NextcloudFeedRepository
 import me.dougals.forage.data.settings.DataStoreSettingsRepository
@@ -99,7 +101,7 @@ object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext c: Context): ForageDatabase =
         Room.databaseBuilder(c, ForageDatabase::class.java, "forage.db")
-            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3).build()
+            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3, ForageDatabase.MIGRATION_3_4).build()
 
     @Provides @Singleton fun secretCipher(): SecretCipher = KeystoreSecretCipher()
     @Provides @Singleton fun sessionStore(@ApplicationContext c: Context, cipher: SecretCipher): SessionStore = PrefsSessionStore(securePrefs(c, "sessions", legacyName = "forage_sessions"), cipher)
@@ -170,6 +172,8 @@ object AppModule {
         nextcloud = NextcloudFeedRepository(db, api, flusher, syncer, sync, archive),
         network = ConnectivityNetworkStatus(context.getSystemService(ConnectivityManager::class.java)),
     )
+
+    @Provides @Singleton fun articleFilters(db: ForageDatabase): ArticleFilterRepository = RoomArticleFilterRepository(db)
 
     @Provides @Singleton fun appVisibilityTracker() = AppVisibilityTracker()
     @Provides fun appVisibility(tracker: AppVisibilityTracker): AppVisibility = tracker

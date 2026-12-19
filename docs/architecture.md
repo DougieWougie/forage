@@ -40,10 +40,18 @@ returned at the end, with the report of what the others brought in. `RefreshProg
 
 ![Room schema](diagrams/schema.svg)
 
-`ForageDatabase` is at version 3 (`MIGRATION_1_2` adds `articles.imageUrl`; `MIGRATION_2_3` adds `feeds.etag` and `feeds.lastModified`, indices on `articles.remoteId`,
-`(isRead, publishedAt)` and `(feedId, publishedAt)`, drops the old `isRead` index, and adds `articles.snippet`). Exported schemas are in
+`ForageDatabase` is at version 4 (`MIGRATION_1_2` adds `articles.imageUrl`; `MIGRATION_2_3` adds `feeds.etag` and `feeds.lastModified`, indices on `articles.remoteId`,
+`(isRead, publishedAt)` and `(feedId, publishedAt)`, drops the old `isRead` index, and adds `articles.snippet`; `MIGRATION_3_4` adds `article_filters`). Exported schemas are in
 `app/schemas/`. State changes that queue a pending change (`setRead`, `setSaved`, `markFeedRead`, `setReadBatch`) write the article and the queue row in one
 Room transaction. `remoteId` columns hold Nextcloud ids and stay null for items that exist only locally.
+
+### Article filters
+
+`article_filters` holds the user's title filters (`ArticleFilter`: text, `STARTS_WITH` or `CONTAINS`, case-insensitive, and an
+optional feed; a filter limited to a feed is deleted with it). They are applied only when an article is first stored: local refresh
+stores matching articles already read, and the Nextcloud pull stores a new unread match read and queues a READ change, which the flush
+after the pull sends to the server. Filtered articles are left out of `SyncReport`, so they never reach the digest. Existing articles
+are not touched when a filter is added. Filters are managed in Settings (`FiltersViewModel`, `ArticleFilterRepository`) and are not synced.
 
 ### Article lists and the reader
 

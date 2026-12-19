@@ -17,6 +17,8 @@ import me.dougals.forage.data.local.FolderEntity
 import me.dougals.forage.domain.model.Article
 import me.dougals.forage.domain.model.Feed
 import me.dougals.forage.domain.model.Folder
+import me.dougals.forage.data.local.ArticleFilterEntity
+import me.dougals.forage.domain.model.ArticleFilter
 
 fun FolderEntity.toDomain() = Folder(id, name)
 
@@ -31,3 +33,5 @@ fun Article.toEntity() = ArticleEntity(
     contentHtml = contentHtml, publishedAt = publishedAt, isRead = isRead, isSaved = isSaved,
     offlineHtml = offlineHtml, imageUrl = imageUrl, snippet = snippet,
 )
+
+fun ArticleFilterEntity.toDomain() = ArticleFilter(id = id, text = text, match = matchType, feedId = feedId)

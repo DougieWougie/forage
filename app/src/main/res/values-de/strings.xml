@@ -267,4 +267,15 @@
         <item quantity="one">%1$d Änderung gesendet</item>
         <item quantity="other">%1$d Änderungen gesendet</item>
     </plurals>
+    <string name="section_filters">Filter</string>
+    <string name="filters_body">Neue Artikel, deren Titel zu einem Filter passt, kommen bereits gelesen an und erscheinen daher nicht unter Ungelesen, im Zähler oder in Benachrichtigungen. Im Feed und in der Suche sind sie weiterhin zu finden.</string>
+    <string name="filters_empty">Noch keine Filter.</string>
+    <string name="filter_add">Filter hinzufügen</string>
+    <string name="filter_field_text">Titeltext</string>
+    <string name="filter_starts_with">Beginnt mit</string>
+    <string name="filter_contains">Enthält</string>
+    <string name="filter_summary_starts">Beginnt mit „%1$s“</string>
+    <string name="filter_summary_contains">Enthält „%1$s“</string>
+    <string name="filter_all_feeds">Alle Feeds</string>
+    <string name="cd_remove_filter">Filter entfernen: %1$s</string>
 </resources>
