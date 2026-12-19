@@ -276,4 +276,38 @@ class NextcloudSyncerTest : DbTestBase() {
         syncer.pull()
         assertEquals("1", db.articleDao().getByRemoteId(1)!!.snippet)
     }
+
+    @Test fun aNewUnreadItemMatchingAFilterIsStoredReadAndQueuedAsRead() = runTest {
+        serverWithOneFeed()
+        api.itemList += item(1, feedId = 10).copy(title = "How to watch the final")
+        api.itemList += item(2, feedId = 10)
+        me.dougals.forage.data.repository.RoomArticleFilterRepository(db)
+            .addFilter("How to watch", me.dougals.forage.domain.model.FilterMatch.STARTS_WITH, null)
+
+        val report = syncer.pull()
+
+        val muted = db.articleDao().getByRemoteId(1)!!
+        assertTrue(muted.isRead)
+        assertFalse(db.articleDao().getByRemoteId(2)!!.isRead)
+        val queued = db.pendingChangeDao().getAll().single()
+        assertEquals(muted.id, queued.articleId)
+        assertEquals(SyncField.READ, queued.field)
+        assertTrue(queued.value)
+        assertEquals(1, report.newArticles)
+        assertEquals(listOf("Item 2"), report.newHeadlines.values.single().map { it.title })
+    }
+
+    @Test fun anItemAlreadyStoredIsNotFilteredAgain() = runTest {
+        serverWithOneFeed()
+        api.itemList += item(1, feedId = 10).copy(title = "How to watch the final")
+        syncer.pull()
+        me.dougals.forage.data.repository.RoomArticleFilterRepository(db)
+            .addFilter("How to watch", me.dougals.forage.domain.model.FilterMatch.STARTS_WITH, null)
+        api.itemList[0] = api.itemList[0].copy(lastModified = 999)
+
+        syncer.pull()
+
+        assertFalse(db.articleDao().getByRemoteId(1)!!.isRead)
+        assertTrue(db.pendingChangeDao().getAll().isEmpty())
+    }
 }

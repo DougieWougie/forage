@@ -14,6 +14,7 @@ Local-first, no accounts, no tracking.
 - **Suggested feeds:** a bundled, UK-leaning catalogue of technology and Linux feeds (`app/src/main/assets/suggestions.json`), ranked on-device by what you already follow. Nothing is sent anywhere.
 - **Search:** the magnifier on any article list searches titles, authors and article text across every feed (up to 200 matches, newest first), with the same swipe actions on the results.
 - **Swipe cards:** swipe right to toggle read, left to toggle saved, with haptics and an undo snackbar.
+- **Filters:** in Settings, add title filters ("starts with" or "contains", for every feed or just one) to mark matching new articles read as they arrive, so they skip Unread, the badge and the digest. In Nextcloud mode the read state syncs to the server.
 - **Mark older as read:** long-press a card to mark every older unread article in the same feed as read, with an undo snackbar.
 - **Background refresh:** hourly by default; choose 1, 3, 6 or 12 hours, or off, and optionally Wi-Fi only.
 - **New-article digest:** opt in per category in Settings for one quiet notification after a background refresh. It

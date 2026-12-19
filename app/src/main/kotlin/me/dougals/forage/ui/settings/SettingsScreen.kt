@@ -102,11 +102,16 @@ import me.dougals.forage.domain.model.SwipeAction
 import me.dougals.forage.domain.model.ThumbnailMode
 import me.dougals.forage.domain.model.UNCATEGORISED_FOLDER_ID
 import me.dougals.forage.domain.model.ThumbnailSide
+import me.dougals.forage.presentation.settings.FiltersViewModel
 import me.dougals.forage.presentation.settings.SettingsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(onLogin: (String) -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onLogin: (String) -> Unit,
+    vm: SettingsViewModel = hiltViewModel(),
+    filtersVm: FiltersViewModel = hiltViewModel(),
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -220,6 +225,8 @@ fun SettingsScreen(onLogin: (String) -> Unit, vm: SettingsViewModel = hiltViewMo
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            item { Section(stringResource(R.string.section_filters)) }
+            item { FiltersSettings(filtersVm) }
             item { Section(stringResource(R.string.section_refresh)) }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {

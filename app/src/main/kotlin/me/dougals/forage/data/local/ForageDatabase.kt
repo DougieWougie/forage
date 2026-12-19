@@ -17,14 +17,15 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [FolderEntity::class, FeedEntity::class, ArticleEntity::class, PendingChangeEntity::class],
-    version = 3,
+    entities = [FolderEntity::class, FeedEntity::class, ArticleEntity::class, PendingChangeEntity::class, ArticleFilterEntity::class],
+    version = 4,
 )
 abstract class ForageDatabase : RoomDatabase() {
     abstract fun folderDao(): FolderDao
     abstract fun feedDao(): FeedDao
     abstract fun articleDao(): ArticleDao
     abstract fun pendingChangeDao(): PendingChangeDao
+    abstract fun articleFilterDao(): ArticleFilterDao
 
     companion object {
         /** Adds the list thumbnail; articles stored before this have none until they are fetched again. */
@@ -50,6 +51,18 @@ abstract class ForageDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_articles_remoteId` ON `articles` (`remoteId`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_articles_isRead_publishedAt` ON `articles` (`isRead`, `publishedAt`)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_articles_feedId_publishedAt` ON `articles` (`feedId`, `publishedAt`)")
+            }
+        }
+
+        /** Adds `article_filters`, the title filters that mark new articles read on arrival. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `article_filters` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`text` TEXT NOT NULL, `matchType` TEXT NOT NULL, `feedId` INTEGER, " +
+                        "FOREIGN KEY(`feedId`) REFERENCES `feeds`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_article_filters_feedId` ON `article_filters` (`feedId`)")
             }
         }
     }

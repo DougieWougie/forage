@@ -53,7 +53,7 @@ class MigrationTest {
     @Test fun addingTheThumbnailKeepsExistingArticles() = runBlocking {
         createVersion(1, "migrating.db")
         val db = Room.databaseBuilder(context, ForageDatabase::class.java, "migrating.db")
-            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3).allowMainThreadQueries().build()
+            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3, ForageDatabase.MIGRATION_3_4).allowMainThreadQueries().build()
         try {
             val article = db.articleDao().getAll().single()
             assertEquals("T", article.title)
@@ -72,7 +72,7 @@ class MigrationTest {
     @Test fun threeAddsTheArticleIndicesAndDropsTheRedundantOne() = runBlocking {
         createVersion(2, "indexing.db")
         val db = Room.databaseBuilder(context, ForageDatabase::class.java, "indexing.db")
-            .addMigrations(ForageDatabase.MIGRATION_2_3).allowMainThreadQueries().build()
+            .addMigrations(ForageDatabase.MIGRATION_2_3, ForageDatabase.MIGRATION_3_4).allowMainThreadQueries().build()
         try {
             assertEquals("T", db.articleDao().getAll().single().title)
             val names = indexNames(db)
@@ -94,10 +94,25 @@ class MigrationTest {
     @Test fun aVersionOneDatabaseReachesVersionThreeThroughBothMigrations() = runBlocking {
         createVersion(1, "chain.db")
         val db = Room.databaseBuilder(context, ForageDatabase::class.java, "chain.db")
-            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3).allowMainThreadQueries().build()
+            .addMigrations(ForageDatabase.MIGRATION_1_2, ForageDatabase.MIGRATION_2_3, ForageDatabase.MIGRATION_3_4).allowMainThreadQueries().build()
         try {
             assertEquals(1, db.articleDao().getAll().size)
             assertEquals(true, "index_articles_remoteId" in indexNames(db))
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun fourAddsTheFilterTableKeepingArticles() = runBlocking {
+        createVersion(3, "filters.db")
+        val db = Room.databaseBuilder(context, ForageDatabase::class.java, "filters.db")
+            .addMigrations(ForageDatabase.MIGRATION_3_4).allowMainThreadQueries().build()
+        try {
+            assertEquals("T", db.articleDao().getAll().single().title)
+            assertEquals(emptyList<ArticleFilterEntity>(), db.articleFilterDao().getAll())
+            db.articleFilterDao().insert(ArticleFilterEntity(text = "How to watch", matchType = me.dougals.forage.domain.model.FilterMatch.STARTS_WITH, feedId = 1))
+            db.feedDao().delete(1)
+            assertEquals(emptyList<ArticleFilterEntity>(), db.articleFilterDao().getAll())
         } finally {
             db.close()
         }

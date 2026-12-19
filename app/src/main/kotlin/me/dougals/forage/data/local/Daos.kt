@@ -118,6 +118,14 @@ interface ArticleDao {
 }
 
 @Dao
+interface ArticleFilterDao {
+    @Insert suspend fun insert(filter: ArticleFilterEntity): Long
+    @Query("DELETE FROM article_filters WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM article_filters ORDER BY id") suspend fun getAll(): List<ArticleFilterEntity>
+    @Query("SELECT * FROM article_filters ORDER BY id") fun observeAll(): Flow<List<ArticleFilterEntity>>
+}
+
+@Dao
 interface PendingChangeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun enqueue(change: PendingChangeEntity)
     @Query("SELECT * FROM pending_changes ORDER BY createdAt") suspend fun getAll(): List<PendingChangeEntity>

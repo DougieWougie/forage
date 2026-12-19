@@ -20,10 +20,12 @@ import me.dougals.forage.data.local.FolderEntity
 import me.dougals.forage.data.local.ForageDatabase
 import me.dougals.forage.data.local.PendingChangeEntity
 import me.dougals.forage.data.local.SyncField
+import me.dougals.forage.data.repository.articleFilters
 import me.dougals.forage.data.work.ArchiveScheduler
 import me.dougals.forage.domain.nextcloud.SyncStateStore
 import me.dougals.forage.domain.model.Headline
 import me.dougals.forage.domain.model.SyncReport
+import me.dougals.forage.domain.model.mutes
 import me.dougals.forage.domain.model.newestHeadlines
 
 /** Pulls folders, feeds and items from Nextcloud into Room. Local unsent changes always win. */
@@ -110,6 +112,7 @@ class NextcloudSyncer(
     private suspend fun upsertItems(items: List<ItemDto>, feedIds: Map<Long, Long>): ItemsUpserted {
         val dao = db.articleDao()
         val pending = db.pendingChangeDao().getAll().groupBy({ it.articleId }, { it.field })
+        val filters = db.articleFilters()
         val newlySaved = mutableListOf<Long>()
         val newUnread = mutableMapOf<Long, Int>()
         val newHeadlines = mutableMapOf<Long, MutableList<Headline>>()
@@ -128,11 +131,15 @@ class NextcloudSyncer(
                     db.pendingChangeDao().enqueue(PendingChangeEntity(existing.id, SyncField.STARRED, existing.isSaved, now)); held += SyncField.STARRED
                 }
             }
-            val isRead = if (existing != null && SyncField.READ in held) existing.isRead else !item.unread
+            // A new unread item matching a filter is kept read, and the server is told so on the flush after this pull.
+            val muted = existing == null && item.unread && filters.mutes(feedId, item.title.orEmpty())
+            val isRead = muted || (if (existing != null && SyncField.READ in held) existing.isRead else !item.unread)
             val isSaved = if (existing != null && SyncField.STARRED in held) existing.isSaved else item.starred
 
             val id = if (existing == null) {
-                dao.insertIgnore(listOf(item.toEntity(feedId, isRead, isSaved))).single().takeIf { it != -1L } ?: continue
+                dao.insertIgnore(listOf(item.toEntity(feedId, isRead, isSaved))).single().takeIf { it != -1L }
+                    ?.also { if (muted) db.pendingChangeDao().enqueue(PendingChangeEntity(it, SyncField.READ, true, System.currentTimeMillis())) }
+                    ?: continue
             } else {
                 dao.updateRemoteState(existing.id, item.id, isRead, isSaved)
                 item.toEntity(feedId, isRead, isSaved).imageUrl?.let { dao.fillImageUrl(feedId, existing.guid, it) }

@@ -23,6 +23,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -44,7 +46,12 @@ import me.dougals.forage.domain.model.RefreshInterval
 import me.dougals.forage.domain.model.ThumbnailMode
 import me.dougals.forage.domain.model.ThumbnailSide
 import me.dougals.forage.presentation.UiText
+import me.dougals.forage.presentation.settings.FilterRow
+import me.dougals.forage.presentation.settings.FiltersUiState
+import me.dougals.forage.presentation.settings.FiltersViewModel
 import me.dougals.forage.presentation.settings.SettingsUiState
+import me.dougals.forage.domain.model.ArticleFilter
+import me.dougals.forage.domain.model.FilterMatch
 import me.dougals.forage.presentation.settings.SettingsViewModel
 import me.dougals.forage.ui.theme.ForageTheme
 import org.junit.Assert.assertEquals
@@ -64,6 +71,8 @@ class SettingsScreenTest {
 
     private val state = MutableStateFlow(SettingsUiState())
     private val vm = mockk<SettingsViewModel>(relaxed = true).also { every { it.state } returns state }
+    private val filterState = MutableStateFlow(FiltersUiState())
+    private val filtersVm = mockk<FiltersViewModel>(relaxed = true).also { every { it.state } returns filterState }
     private val siteLogins = mutableListOf<String>()
 
     private val connected = SettingsUiState(
@@ -73,7 +82,7 @@ class SettingsScreenTest {
 
     private fun show(initial: SettingsUiState = SettingsUiState()) {
         state.value = initial
-        rule.setContent { ForageTheme { SettingsScreen(onLogin = { siteLogins += it }, vm = vm) } }
+        rule.setContent { ForageTheme { SettingsScreen(onLogin = { siteLogins += it }, vm = vm, filtersVm = filtersVm) } }
     }
 
     private fun scrollTo(text: String) = rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
@@ -311,5 +320,24 @@ class SettingsScreenTest {
         click("Clear all offline data")
         inDialog("Clear").performClick(); rule.waitForIdle()
         verify(exactly = 1) { vm.clearAllOffline() }
+    }
+
+    @Test fun addingAFilterLimitedToOneFeedSendsItToTheViewModel() {
+        filterState.value = FiltersUiState(feeds = listOf(me.dougals.forage.testutil.feed(2, "TechRadar")))
+        show()
+        scrollTo("Add filter"); click("Add filter")
+        rule.onNode(hasSetTextAction()).performTextInput("How to watch")
+        click("All feeds"); click("TechRadar")
+        click("Add")
+        verify { filtersVm.add("How to watch", FilterMatch.STARTS_WITH, 2) }
+    }
+
+    @Test fun aFilterIsListedAndCanBeRemoved() {
+        filterState.value = FiltersUiState(filters = listOf(FilterRow(ArticleFilter(7, "How to watch", FilterMatch.STARTS_WITH), null)))
+        show()
+        scrollTo("Starts with “How to watch”")
+        rule.onNodeWithText("All feeds").assertExists()
+        rule.onNodeWithContentDescription("Remove filter: Starts with “How to watch”").performClick()
+        verify { filtersVm.remove(7) }
     }
 }

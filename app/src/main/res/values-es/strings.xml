@@ -278,4 +278,15 @@
         <item quantity="many">%1$d cambios enviados</item>
         <item quantity="other">%1$d cambios enviados</item>
     </plurals>
+    <string name="section_filters">Filtros</string>
+    <string name="filters_body">Los artículos nuevos cuyo título coincide con un filtro llegan ya leídos, así que no aparecen en No leídos, en el contador ni en las notificaciones. Siguen estando en su feed y en la búsqueda.</string>
+    <string name="filters_empty">Aún no hay filtros.</string>
+    <string name="filter_add">Añadir filtro</string>
+    <string name="filter_field_text">Texto del título</string>
+    <string name="filter_starts_with">Empieza por</string>
+    <string name="filter_contains">Contiene</string>
+    <string name="filter_summary_starts">Empieza por «%1$s»</string>
+    <string name="filter_summary_contains">Contiene «%1$s»</string>
+    <string name="filter_all_feeds">Todos los feeds</string>
+    <string name="cd_remove_filter">Quitar filtro: %1$s</string>
 </resources>
